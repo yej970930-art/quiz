@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>刷題練習</title>
+<meta name="claude:search" content="可自訂題庫、章節、單元與題目的手機版刷題網頁，類似技能檢定題庫 App。支援隨機出題、星星熟練度、愛心收藏錯題、錯誤複習、批次貼上匯入題目、深色模式與備份還原。資料存在瀏覽器本機。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{--c:#589cde;--bg:#ebebec;--card:#fff;--tx:#333;--mu:#888;--ln:#e3e3e3;--ok:#2e9e4f;--okb:#e4f5e8;--no:#d9452c;--nob:#fbdfe0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+button{font-family:inherit}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Huninn","jf-openhuninn","Yuanti TC","Hiragino Maru Gothic ProN","Zen Maru Gothic","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;padding-bottom:84px;min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--c);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--c);color:#fff;display:flex;align-items:center;height:52px;padding:0 6px}
+header h1{flex:1;text-align:center;font-size:18px;margin:0;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ib{background:none;border:0;color:#fff;font-size:15px;min-width:56px;height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+main{max-width:640px;margin:0 auto;padding:12px}
+.card{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 4px #0002;cursor:pointer;display:block}
+.row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.mu{color:var(--mu);font-size:14px}
+.bar{height:8px;background:var(--ln);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c)}
+.pc{color:var(--c);font-size:14px;min-width:42px;text-align:right}
+.ed{background:none;border:0;color:var(--mu);font-size:15px;padding:6px 8px;cursor:pointer}
+.hc{color:var(--c);font-weight:600;font-size:14px;padding:2px 6px}.sc{color:#e8b73a;font-weight:600;font-size:14px}
+.btn{flex:1;border:0;border-radius:24px;padding:12px 8px;background:var(--c);color:#fff;font-size:17px;cursor:pointer;font-family:inherit}
+.btn.g{background:var(--ln);color:var(--tx)}.btn.dl{background:var(--no)}.btn:disabled{opacity:.4}.btn.w{width:100%;display:block;margin-bottom:10px}
+.bb{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;background:var(--bg);z-index:8;max-width:640px;margin:0 auto}
+.tb{padding:4px 4px 10px;font-size:26px}
+.stv{color:var(--ln);cursor:pointer;padding:0 2px}.stv.on{color:#f2c94c}
+.hv{color:var(--mu);cursor:pointer;padding:0 6px}.hv.on{color:var(--no)}
+.qt{font-size:20px;font-weight:500;padding:8px 4px 18px}
+.ops{background:var(--card);border-radius:12px;overflow:hidden}
+.op{display:flex;gap:12px;padding:15px 12px;border-bottom:1px solid var(--ln);font-size:18px;cursor:pointer}
+.op:last-child{border:0}.op b{width:34px;flex:none;font-weight:400;color:var(--mu);font-size:15px}
+.op.ok{background:var(--okb)}.op.ok b{color:var(--ok);font-size:22px;font-weight:700}
+.op.no{background:var(--nob)}.op.no b{color:var(--no);font-size:22px;font-weight:700}
+.ex{margin-top:16px;padding:14px;background:var(--card);border-radius:12px;font-size:16px}
+.circ{width:150px;height:150px;border-radius:50%;background:var(--card);margin:16px auto;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 8px #0003;color:var(--mu)}
+.circ b{font-size:52px;color:var(--c);line-height:1.1}
+.rs{padding:10px 0}.rs .bar{flex:1;height:10px}
+.mo{position:fixed;inset:0;background:#0007;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.md{background:var(--card);border-radius:16px;padding:16px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.md h3{margin:0 0 8px}.md label{display:block;font-size:14px;color:var(--mu);margin-bottom:10px}
+.md input,.md textarea,.md select{display:block;width:100%;margin-top:4px;padding:9px;font:16px inherit;font-family:inherit;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx)}
+.sw{display:inline-block;width:34px;height:34px;border-radius:50%;margin:4px 6px 0 0;cursor:pointer;border:3px solid transparent}.sw.on{border-color:var(--tx)}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:20px;z-index:99;font-size:15px;max-width:90%}
+h2{font-size:15px;color:var(--mu);font-weight:500;margin:18px 4px 8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const KEY='quizpractice.v1';
+const def={banks:[{id:'b1',name:'範例題庫',chapters:[{id:'c1',name:'印前製程',code:'範例',units:[{id:'u1',name:'設備器材使用及維護',qs:[{id:'q1',q:'使用反射式濃度計測量某彩色印刷品色塊後，並不會在儀表板上看到',o:['RGB 字標','CMYK 字標','網點值','濃度值'],a:0,e:'反射式濃度計主要量測油墨濃度值與網點值，並依濾色系統對應四原色模式，所以儀表板上通常不會以 RGB 字標顯示。'},{id:'q2',q:'印刷四原色不包含下列哪一色？',o:['青（C）','洋紅（M）','綠（G）','黑（K）'],a:2,e:''}]}]}]}],st:{},cfg:{rand:true,heartWrong:false,unheartRight:false,auto:false,randOpt:false,n:80,show:false,color:'#589cde'}};
+let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!D||!D.banks)D=JSON.parse(JSON.stringify(def));
+D.st=D.st||{};D.cfg=Object.assign({},def.cfg,D.cfg);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const S=id=>D.st[id]||{},W=id=>D.st[id]||(D.st[id]={});
+const B=id=>D.banks.find(x=>x.id==id),C=(b,c)=>B(b).chapters.find(x=>x.id==c),U=(b,c,u)=>C(b,c).units.find(x=>x.id==u);
+const all=c=>c.units.flatMap(u=>u.qs);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const theme=()=>document.documentElement.style.setProperty('--c',D.cfg.color);
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+let R=[['home']],Q=null;const cur=()=>R[R.length-1];
+const go=(...a)=>{R.push(a);render()};
+function render(k){const r=cur(),v=V[r[0]](...r.slice(1));
+$('#app').innerHTML=`<header>${R.length>1?'<button class="ib" data-a="back">‹ 返回</button>':(v.l||'<span class="ib"></span>')}<h1>${v.t}</h1>${v.r||'<span class="ib"></span>'}</header><main>${v.h}</main>${v.f?`<div class="bb">${v.f}</div>`:''}`;if(!k)scrollTo(0,0)}
+function form(t,fs,ok,del){
+const m=document.createElement('div');m.className='mo';
+m.innerHTML=`<div class="md"><h3>${t}</h3>${fs.map(f=>`<label>${f.l}${f.t=='ta'?`<textarea rows="${f.r||3}">${esc(f.v)}</textarea>`:f.t=='sel'?`<select>${f.o.map((o,j)=>`<option value="${j}"${j==f.v?' selected':''}>${o}</option>`).join('')}</select>`:`<input value="${esc(f.v)}">`}</label>`).join('')}<div class="row"><button class="btn g" data-m="x">取消</button>${del?'<button class="btn dl" data-m="d">刪除</button>':''}<button class="btn" data-m="o">確定</button></div></div>`;
+m.onclick=e=>{const k=e.target.dataset.m;if(!k)return;
+if(k=='x')m.remove();
+else if(k=='d'){if(e.target.dataset.s){del();m.remove();save();render(1)}else{e.target.dataset.s=1;e.target.textContent='確認刪除？'}}
+else{const r=ok([...m.querySelectorAll('input,textarea,select')].map(i=>i.value));if(r!==false){m.remove();save();render(1)}}};
+document.body.appendChild(m)}
+const chips=qs=>{const n=qs.length;return{h:qs.filter(q=>S(q.id).h).length,s:n?Math.round(qs.reduce((a,q)=>a+(S(q.id).s||0),0)/(n*5)*100):0}};
+const chipH=(c,a,i)=>`${c.h?`<span class="hc" data-a="${a}" data-i="${i||''}">♥ ×${c.h}</span>`:''}<span class="sc">★ ${c.s}%</span>`;
+const V={};
+V.home=()=>({t:'刷題練習',l:'<button class="ib" data-a="set">⚙ 設定</button>',h:(D.banks.length?'':'<p class="mu">還沒有題庫，先新增一個吧。</p>')+D.banks.map(b=>`<div class="card row" data-a="bank" data-i="${b.id}"><div><b>${esc(b.name)}</b><div class="mu">${b.chapters.length} 個章節 · ${b.chapters.reduce((a,c)=>a+all(c).length,0)} 題</div></div><button class="ed" data-a="eb" data-i="${b.id}">✎</button></div>`).join('')+'<button class="btn w" data-a="ab">＋ 新增題庫</button>'});
+V.bank=b=>{b=B(b);return{t:esc(b.name),h:(b.chapters.length?'':'<p class="mu">這個題庫還沒有章節。</p>')+b.chapters.map(c=>{const qs=all(c),p=qs.length?Math.round(qs.filter(q=>S(q.id).l=='1').length/qs.length*100):0;return`<div class="card" data-a="chap" data-i="${c.id}"><div class="row"><b>${esc(c.name)}</b><span class="row"><span class="mu">${esc(c.code||'')}</span><button class="ed" data-a="ec" data-i="${c.id}">✎</button></span></div><div class="row" style="margin-top:14px;gap:12px"><div class="bar" style="flex:1"><i style="width:${p}%"></i></div><span class="pc">${p}%</span></div></div>`}).join('')+'<button class="btn w" data-a="ac">＋ 新增章節</button>'}};
+V.chap=(b,c)=>{c=C(b,c);const qs=all(c);return{t:esc(c.name),h:`<div class="card row" data-a="rq"><b>隨機試題</b><span>${chipH(chips(qs),'hr')}</span></div>`+c.units.map(u=>`<div class="card" data-a="uq" data-i="${u.id}"><div class="row" style="flex-wrap:wrap"><b>${esc(u.name)}</b><span>${chipH(chips(u.qs),'hu',u.id)}</span></div><div class="row" style="margin-top:6px"><span class="mu">${u.qs.length} 題</span><span><button class="ed" data-a="mu" data-i="${u.id}">管理題目</button><button class="ed" data-a="eu" data-i="${u.id}">✎</button></span></div></div>`).join('')+'<button class="btn w" data-a="au">＋ 新增單元</button>'}};
+V.unit=(b,c,u)=>{u=U(b,c,u);return{t:esc(u.name),h:`<div class="row" style="margin-bottom:12px"><button class="btn" data-a="aq">＋ 新增題目</button><button class="btn g" data-a="bi">批次貼上</button></div>`+(u.qs.length?'':'<p class="mu">這個單元還沒有題目。</p>')+u.qs.map((q,i)=>`<div class="card" data-a="eq" data-i="${q.id}"><span class="mu">${i+1}.</span> ${esc(q.q.length>60?q.q.slice(0,60)+'…':q.q)}</div>`).join('')}};
+V.quiz=()=>{const x=Q.qs[Q.i],q=x.q,r=Q.res[q.id],s=S(q.id),sh=r||D.cfg.show;
+return{t:esc(Q.t),r:`<span class="ib">${Q.i+1}/${Q.qs.length}</span>`,
+h:`<div class="row tb"><span>${[1,2,3,4,5].map(n=>`<span class="stv${n<=(s.s||0)?' on':''}" data-a="star" data-n="${n}">★</span>`).join('')}</span><span class="hv${s.h?' on':''}" data-a="hv">${s.h?'♥':'♡'}</span></div><div class="qt">${esc(q.q)}</div><div class="ops">${x.ord.map((k,j)=>{const c=sh&&k==q.a?'ok':r&&r.pick==k?'no':'';return`<div class="op ${c}" data-a="pick" data-k="${k}"><b>${c=='ok'?'✓':c=='no'?'✗':'('+String.fromCharCode(65+j)+')'}</b><span>${esc(q.o[k])}</span></div>`}).join('')}</div>${sh&&q.e?`<div class="ex"><b>解析</b><br>${esc(q.e).replace(/\n/g,'<br>')}</div>`:''}`,
+f:`<button class="btn" ${Q.i?'':'disabled'} data-a="prev">上一題</button><button class="btn g" data-a="end">結束測驗</button><button class="btn" data-a="next">${Q.i<Q.qs.length-1?'下一題':'完成'}</button>`}};
+V.result=()=>{const a=Q.qs.filter(x=>Q.res[x.q.id]),ok=a.filter(x=>Q.res[x.q.id].ok).length,bad=a.length-ok,p=a.length?Math.round(ok/a.length*100):0,n=Q.qs.length;
+const sum=Q.qs.reduce((s,x)=>s+(S(x.q.id).s||0),0),d=Q.qs.reduce((s,x)=>s+(Q.res[x.q.id]?(S(x.q.id).s||0)-Q.b0[x.q.id]:0),0),T=Math.round((Q.t1-Q.t0)/1000);
+const rw=(i,v,w,col,ex)=>`<div class="rs"><div class="row mu"><span>${i}</span><span>${v}</span></div><div class="row" style="gap:10px"><div class="bar"><i style="width:${w}%;background:${col}"></i></div>${ex||''}</div></div>`;
+return{t:esc(Q.t),h:`<p class="mu" style="text-align:center">測驗時間 ${Math.floor(T/60)}:${String(T%60).padStart(2,'0')}</p><div class="circ"><span>正確率</span><b>${p}<small style="font-size:20px">%</small></b></div><p style="text-align:center;font-size:18px">${p>=90?'太棒了！':'繼續加油！'}</p><div class="card" style="cursor:default">${rw('○ 答對',ok,ok/n*100,'#4aa8d8')}${rw('✕ 答錯',bad,bad/n*100,'#e8707a')}${rw('★ 熟練度',sum+'/'+n*5,sum/(n*5)*100,'#f2c94c',`<b style="color:${d<0?'var(--no)':'var(--ok)'}">${d>0?'+':''}${d}</b>`)}</div>`,
+f:`<button class="btn" data-a="back">返回</button><button class="btn g" ${bad?'':'disabled'} data-a="rv">錯誤複習</button><button class="btn" data-a="ag">再次測驗</button>`}};
+V.set=()=>{const ck=(k,l,v)=>`<label class="card row" style="cursor:default"><span>${l}</span><input type="checkbox" data-c="${k}" ${(v==null?D.cfg[k]:v)?'checked':''}></label>`;
+
+return{t:'設定',h:`<h2>出題</h2>${ck('rand','隨機順序出題')}${ck('randOpt','隨機選項順序')}<label class="card row" style="cursor:default"><span>隨機試題的題數</span><input type="number" min="1" data-c="n" value="${D.cfg.n}" style="width:80px;padding:6px;font-size:16px;text-align:right"></label>${ck('show','直接顯示正確答案')}${ck('auto','答題後自動跳到下一題')}<h2>愛心（收藏）</h2>${ck('heartWrong','答錯時加入愛心')}${ck('unheartRight','答對時移除愛心')}<h2>外觀</h2><div class="card" style="cursor:default">主題顏色<br>${['#589cde','#4caf93','#e5736a','#9b7fd4','#f0a63a','#555b66'].map(c=>`<span class="sw${D.cfg.color==c?' on':''}" style="background:${c}" data-a="color" data-k="${c}"></span>`).join('')}</div><h2>資料</h2><button class="btn w" data-a="io">備份／還原全部資料</button><button class="btn g w" data-a="clr">清除作答紀錄（星星與愛心）</button><p class="mu">資料儲存在這個瀏覽器本機，換裝置或清除瀏覽資料前，請先備份。</p>`}};
+function start(t,g,lim,rep){let qs=g();if(D.cfg.rand)qs=shuffle(qs);if(lim)qs=qs.slice(0,lim);if(!qs.length)return toast('沒有可練習的題目');
+Q={t,g,lim,qs:qs.map(q=>({q,ord:(D.cfg.randOpt?shuffle:x=>x)([0,1,2,3].filter(k=>q.o[k]))})),i:0,t0:Date.now(),res:{},b0:{}};
+if(rep)R[R.length-1]=['quiz'];else R.push(['quiz']);render()}
+function parse(t){const ok=[];let bad=0;t.split(/\n\s*\n/).forEach(b=>{if(!b.trim())return;const q=[],o=[];let a=-1,e='';
+b.split('\n').map(s=>s.trim()).filter(Boolean).forEach(l=>{let m;
+if(m=l.match(/^[(（]?([A-Da-d])[)）.、．:：]\s*(.*)$/))o[m[1].toUpperCase().charCodeAt(0)-65]=m[2];
+else if(m=l.match(/^(?:ANS|答案|解答)\s*[:：]?\s*([A-Da-d1-4])/i))a=/\d/.test(m[1])?+m[1]-1:m[1].toUpperCase().charCodeAt(0)-65;
+else if(m=l.match(/^(?:EXP|解析|詳解)\s*[:：]?\s*(.*)$/i))e=m[1];
+else q.push(l.replace(/^(?:Q|題目)?\s*\d*\s*[.:：、]\s*/i,''))});
+const oo=[0,1,2,3].map(i=>o[i]||'');
+if(q.length&&oo.filter(Boolean).length>1&&oo[a])ok.push({id:uid(),q:q.join(' '),o:oo,a,e});else bad++});return{ok,bad}}
+function qf(b,c,u,q){const x=q||{q:'',o:['','','',''],a:0,e:''};
+form(q?'編輯題目':'新增題目',[{l:'題目',t:'ta',v:x.q,r:3},...'ABCD'.split('').map((L,i)=>({l:'選項 '+L,v:x.o[i]||''})),{l:'正確答案',t:'sel',o:['A','B','C','D'],v:x.a},{l:'解析（選填）',t:'ta',v:x.e||'',r:3}],
+v=>{const o=v.slice(1,5).map(s=>s.trim()),a=+v[5];if(!v[0].trim()||o.filter(Boolean).length<2||!o[a]){toast('請填題目、至少兩個選項，且正確答案不可為空白');return false}
+const n={id:q?q.id:uid(),q:v[0].trim(),o,a,e:v[6].trim()};if(q)Object.assign(q,n);else U(b,c,u).qs.push(n)},
+q?()=>{const l=U(b,c,u);l.qs=l.qs.filter(z=>z!==q)}:null)}
+const nm=(t,v,f,d)=>form(t,[{l:'名稱',v:v||''}],x=>{if(!x[0].trim())return false;f(x[0].trim())},d);
+const A={};
+A.back=()=>{R.pop();render()};
+A.set=()=>go('set');
+A.bank=d=>go('bank',d.i);
+A.chap=d=>go('chap',cur()[1],d.i);
+A.ab=()=>nm('新增題庫','',n=>D.banks.push({id:uid(),name:n,chapters:[]}));
+A.eb=d=>{const b=B(d.i);nm('編輯題庫',b.name,n=>b.name=n,()=>D.banks=D.banks.filter(x=>x!==b))};
+A.ac=()=>{const b=B(cur()[1]);form('新增章節',[{l:'章節名稱',v:''},{l:'代碼（選填）',v:''}],v=>{if(!v[0].trim())return false;b.chapters.push({id:uid(),name:v[0].trim(),code:v[1].trim(),units:[]})})};
+A.ec=d=>{const b=B(cur()[1]),c=C(b.id,d.i);form('編輯章節',[{l:'章節名稱',v:c.name},{l:'代碼（選填）',v:c.code||''}],v=>{if(!v[0].trim())return false;c.name=v[0].trim();c.code=v[1].trim()},()=>b.chapters=b.chapters.filter(x=>x!==c))};
+A.au=()=>{const c=C(cur()[1],cur()[2]);nm('新增單元','',n=>c.units.push({id:uid(),name:n,qs:[]}))};
+A.eu=d=>{const c=C(cur()[1],cur()[2]),u=c.units.find(x=>x.id==d.i);nm('編輯單元',u.name,n=>u.name=n,()=>c.units=c.units.filter(x=>x!==u))};
+A.mu=d=>go('unit',cur()[1],cur()[2],d.i);
+A.rq=()=>{const c=C(cur()[1],cur()[2]);start('隨機試題 '+c.name,()=>all(c),D.cfg.n)};
+A.hr=()=>{const c=C(cur()[1],cur()[2]);start('愛心題 '+c.name,()=>all(c).filter(q=>S(q.id).h))};
+A.uq=d=>{const u=U(cur()[1],cur()[2],d.i);start(u.name,()=>u.qs)};
+A.hu=d=>{const u=U(cur()[1],cur()[2],d.i);start('愛心題 '+u.name,()=>u.qs.filter(q=>S(q.id).h))};
+A.aq=()=>{const[,b,c,u]=cur();qf(b,c,u)};
+A.eq=d=>{const[,b,c,u]=cur();qf(b,c,u,U(b,c,u).qs.find(q=>q.id==d.i))};
+A.bi=()=>{const[,b,c,u]=cur();form('批次貼上題目',[{l:'每題以空白行分隔。第一行為題目，接著 A. B. C. D. 選項，再加上「答案：B」與選填的「解析：…」',t:'ta',r:12,v:''}],v=>{const r=parse(v[0]);U(b,c,u).qs.push(...r.ok);toast(`匯入 ${r.ok.length} 題${r.bad?`，略過 ${r.bad} 題格式不符`:''}`)})};
+A.pick=d=>{const x=Q.qs[Q.i],q=x.q;if(Q.res[q.id])return;const ok=+d.k==q.a,s=W(q.id);Q.b0[q.id]=s.s||0;Q.res[q.id]={pick:+d.k,ok};
+s.l=ok?'1':'0';s.s=ok?Math.min(5,(s.s||0)+1):0;if(!ok&&D.cfg.heartWrong)s.h=1;if(ok&&D.cfg.unheartRight)delete s.h;save();render(1);
+if(D.cfg.auto)setTimeout(()=>{if(Q&&cur()[0]=='quiz'&&Q.qs[Q.i]===x)A.next()},700)};
+A.star=d=>{const s=W(Q.qs[Q.i].q.id),n=+d.n;s.s=s.s==n?0:n;save();render(1)};
+A.hv=()=>{const s=W(Q.qs[Q.i].q.id);s.h=s.h?0:1;save();render(1)};
+A.prev=()=>{if(Q.i>0){Q.i--;render()}};
+A.next=()=>{if(Q.i<Q.qs.length-1){Q.i++;render()}else A.end()};
+A.end=()=>{Q.t1=Date.now();R[R.length-1]=['result'];render()};
+A.rv=()=>{const w=Q.qs.filter(x=>Q.res[x.q.id]&&!Q.res[x.q.id].ok).map(x=>x.q);start('錯誤複習',()=>w,0,true)};
+A.ag=()=>start(Q.t,Q.g,Q.lim,true);
+A.color=d=>{D.cfg.color=d.k;save();theme();render(1)};
+A.io=()=>form('備份與還原',[{l:'下方是全部資料。複製後自行保存；要還原時，貼上備份內容再按「確定」。',t:'ta',r:10,v:JSON.stringify(D)}],v=>{try{const d=JSON.parse(v[0]);if(!d.banks)throw 0;D=d;D.st=D.st||{};D.cfg=Object.assign({},def.cfg,D.cfg);R=[['home']];theme();toast('已載入備份')}catch(e){toast('備份格式不正確');return false}});
+A.clr=(d,t)=>{if(t.dataset.s){D.st={};save();toast('已清除作答紀錄');t.textContent='清除作答紀錄（星星與愛心）';delete t.dataset.s}else{t.dataset.s=1;t.textContent='再按一次確認清除'}};
+document.addEventListener('click',e=>{if(e.target.closest('.mo'))return;const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset,t)});
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset.c;if(!k)return;D.cfg[k]=t.type=='checkbox'?t.checked:Math.max(1,+t.value||80);save();theme()});
+theme();render();
+</script>
+</body>
+</html>
